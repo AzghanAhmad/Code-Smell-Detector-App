@@ -1,0 +1,37 @@
+================================================================================
+CODE SMELL DETECTION REPORT
+================================================================================
+
+Active Smells: DuplicatedCode, FeatureEnvy, GodClass, LargeParameterList, LongMethod, MagicNumbers
+Total Issues: 11
+
+
+LongMethod (1 issue(s))
+--------------------------------------------------------------------------------
+  Lines 54-130: Method 'process_loan_and_update_records_with_full_validation' is too long (55 lines, threshold: 40)
+
+GodClass (1 issue(s))
+--------------------------------------------------------------------------------
+  Lines 10-170: Class 'LibraryManager' is a God Class: 5 fields (threshold: 3), 124 LOC (threshold: 100)
+
+LargeParameterList (2 issue(s))
+--------------------------------------------------------------------------------
+  Lines 21-35: Function 'add_book' has too many parameters (8, threshold: 5)
+  Lines 37-52: Function 'register_member' has too many parameters (7, threshold: 5)
+
+MagicNumbers (4 issue(s))
+--------------------------------------------------------------------------------
+  Lines 93-225: Magic number 14 appears 5 times (threshold: 3)
+  Lines 162-234: Magic number 7 appears 6 times (threshold: 3)
+  Lines 74-234: Magic number 5 appears 3 times (threshold: 3)
+  Lines 163-234: Magic number 2.5 appears 4 times (threshold: 3)
+
+DuplicatedCode (1 issue(s))
+--------------------------------------------------------------------------------
+  Lines 6-12: Duplicated code detected in 89 locations: lines 6-12, lines 11-15, lines 13-17, lines 23-27, lines 24-28, lines 25-29, lines 26-30, lines 27-31, lines 29-33, lines 30-34, lines 31-35, lines 40-44, lines 41-45, lines 42-46, lines 43-47, lines 44-48, lines 45-49, lines 46-50, lines 47-51, lines 48-52, lines 58-63, lines 61-66, lines 62-67, lines 63-69, lines 64-70, lines 70-78, lines 78-82, lines 79-84, lines 80-85, lines 81-87, lines 82-88, lines 84-91, lines 85-92, lines 88-94, lines 107-111, lines 108-112, lines 109-113, lines 110-114, lines 113-118, lines 123-130, lines 127-133, lines 135-139, lines 136-142, lines 137-143, lines 138-144, lines 139-146, lines 143-150, lines 150-155, lines 152-156, lines 153-158, lines 156-163, lines 158-164, lines 159-165, lines 164-170, lines 167-174, lines 168-175, lines 173-177, lines 175-180, lines 176-181, lines 178-183, lines 188-194, lines 193-197, lines 200-205, lines 206-210, lines 207-212, lines 208-213, lines 209-214, lines 210-216, lines 212-217, lines 213-219, lines 217-225, lines 223-228, lines 224-231, lines 225-232, lines 227-233, lines 228-234, lines 231-236, lines 232-242, lines 236-245, lines 242-247, lines 243-248, lines 262-269, lines 263-270, lines 272-278, lines 273-279, lines 274-280, lines 277-281, lines 283-290, lines 285-292 (similarity: 0.27)
+
+FeatureEnvy (2 issue(s))
+--------------------------------------------------------------------------------
+  Lines 266-274: Method 'Member.check_book_availability' is overly interested in 'book' (3 accesses, threshold: 3)
+  Lines 290-296: Method 'ReportGenerator.generate_member_report' is overly interested in 'self.library' (3 accesses, threshold: 3)
+================================================================================

@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Smell Detector - Configuration Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .file-upload-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+        }
+
+        .file-upload-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .smell-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .smell-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .smell-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .smell-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .smell-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .smell-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .smell-icon {
+            font-size: 1.5em;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .smell-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .smell-params {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .param-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .param-label {
+            font-weight: 500;
+        }
+
+        .param-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding: 20px 30px 30px;
+            background: #f8f9fa;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            margin: 0 30px 20px;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .results-header h2 {
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .issue-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .issue-type {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .severity {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .severity.high {
+            background: #ff4757;
+            color: white;
+        }
+
+        .severity.medium {
+            background: #ffa502;
+            color: white;
+        }
+
+        .severity.low {
+            background: #2ed573;
+            color: white;
+        }
+
+        .issue-location {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .issue-message {
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .issue-suggestion {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            color: #2e7d32;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .code-snippet {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-summary {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .smell-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Code Smell Detector</h1>
+            <p>Configure and analyze your Python code for common code smells</p>
+        </div>
+
+        <div class="content">
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="file-upload-section">
+                <h3>📁 Select Python File</h3>
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".py" />
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSmells">6</div>
+                    <div class="stat-label">Total Smells</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="activeSmells">6</div>
+                    <div class="stat-label">Active</div>
+                </div>
+            </div>
+
+            <div class="smell-grid" id="smellGrid"></div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your code...</p>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2>📊 Analysis Results</h2>
+                    <button class="btn btn-secondary" onclick="resetAnalysis()">🔄 New Analysis</button>
+                </div>
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="toggleAll()">
+                <span id="toggleAllText">❌ Deselect All</span>
+            </button>
+            <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeCode()">
+                <span>▶️ Analyze Code</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const smells = [
+            {
+                id: 'LongMethod',
+                name: 'Long Method',
+                icon: '📏',
+                description: 'Detects methods that are too long and difficult to maintain',
+                params: { threshold: 40 },
+                enabled: true
+            },
+            {
+                id: 'GodClass',
+                name: 'God Class',
+                icon: '👑',
+                description: 'Identifies classes with too many responsibilities',
+                params: { method_threshold: 5, loc_threshold: 100, field_threshold: 3 },
+                enabled: true
+            },
+            {
+                id: 'LargeParameterList',
+                name: 'Large Parameter List',
+                icon: '📋',
+                description: 'Finds functions with too many parameters',
+                params: { threshold: 5 },
+                enabled: true
+            },
+            {
+                id: 'MagicNumbers',
+                name: 'Magic Numbers',
+                icon: '🎩',
+                description: 'Detects unexplained numeric literals in code',
+                params: { threshold: 3, ignore: [0, 1, -1, 2] },
+                enabled: true
+            },
+            {
+                id: 'DuplicatedCode',
+                name: 'Duplicated Code',
+                icon: '📄',
+                description: 'Identifies duplicated code blocks',
+                params: { min_lines: 5, similarity: 0.8 },
+                enabled: true
+            },
+                        {
+                id: 'FeatureEnvy',
+                name: 'Feature Envy',
+                icon: '💚',
+                description: 'Finds methods that use features of other classes excessively',
+                params: { threshold: 3 },
+                enabled: true
+            }
+        ];
+
+        function renderSmells() {
+            const grid = document.getElementById('smellGrid');
+            grid.innerHTML = '';
+
+            smells.forEach((smell, index) => {
+                const card = document.createElement('div');
+                card.className = `smell-card ${smell.enabled ? 'active' : ''}`;
+                
+                const paramsHTML = Object.entries(smell.params)
+                    .map(([key, value]) => `
+                        <div class="param-item">
+                            <span class="param-label">${key}:</span>
+                            <span class="param-value">${Array.isArray(value) ? value.join(', ') : value}</span>
+                        </div>
+                    `).join('');
+
+                card.innerHTML = `
+                    <div class="smell-header">
+                        <div class="smell-title">
+                            <span class="smell-icon">${smell.icon}</span>
+                            <span>${smell.name}</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${smell.enabled ? 'checked' : ''} 
+                                   onchange="toggleSmell(${index})">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="smell-description">${smell.description}</div>
+                    <div class="smell-params">${paramsHTML}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            updateStats();
+        }
+
+        function toggleSmell(index) {
+            smells[index].enabled = !smells[index].enabled;
+            renderSmells();
+        }
+
+        function toggleAll() {
+            const allEnabled = smells.every(s => s.enabled);
+            smells.forEach(s => s.enabled = !allEnabled);
+            renderSmells();
+            
+            const toggleText = document.getElementById('toggleAllText');
+            toggleText.textContent = allEnabled ? '✅ Select All' : '❌ Deselect All';
+        }
+
+        function updateStats() {
+            const activeCount = smells.filter(s => s.enabled).length;
+            document.getElementById('activeSmells').textContent = activeCount;
+            document.getElementById('totalSmells').textContent = smells.length;
+            
+            const toggleText = document.getElementById('toggleAllText');
+            toggleText.textContent = activeCount === smells.length ? '❌ Deselect All' : '✅ Select All';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '⚠️ ' + message;
+            errorDiv.classList.add('show');
+            setTimeout(() => errorDiv.classList.remove('show'), 5000);
+        }
+
+        function resetAnalysis() {
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('fileInput').value = '';
+        }
+
+        // Add this updated analyzeCode function to your HTML file
+        async function analyzeCode() {
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!fileInput.files.length) {
+                showError('Please select a Python file first!');
+                return;
+            }
+
+            const activeSmells = smells.filter(s => s.enabled);
+            
+            if (activeSmells.length === 0) {
+                showError('Please select at least one code smell to detect!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('resultsSection').classList.remove('show');
+
+            const config = { smells: {} };
+            smells.forEach(smell => {
+                config.smells[smell.id] = {
+                    enabled: smell.enabled,
+                    ...smell.params
+                };
+            });
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('config', JSON.stringify(config));
+
+            console.log('Sending analysis request...');
+            console.log('File:', fileInput.files[0].name);
+            console.log('Config:', config);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('Response status:', response.status);
+                
+                // Get the response text first
+                const responseText = await response.text();
+                console.log('Response text:', responseText);
+
+                // Try to parse as JSON
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    console.error('JSON parse error:', e);
+                    showError('Server returned invalid response: ' + responseText.substring(0, 100));
+                    return;
+                }
+
+                if (response.ok) {
+                    console.log('Analysis successful:', result);
+                    displayResults(result);
+                } else {
+                    console.error('Analysis failed:', result);
+                    showError(result.error || 'Analysis failed');
+                    if (result.details) {
+                        console.error('Details:', result.details);
+                    }
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showError('Network error: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+
+        function displayResults(result) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            let html = `
+                <div class="success-summary">
+                    <div class="summary-stats">
+                        <div class="summary-item">
+                            <div class="summary-value">${result.filename}</div>
+                            <div class="summary-label">File Analyzed</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-value">${result.total_issues}</div>
+                            <div class="summary-label">Total Issues</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (result.total_issues === 0) {
+                html += `
+                    <div style="text-align: center; padding: 40px; color: #2e7d32;">
+                        <h2>✅ Great Job!</h2>
+                        <p>No code smells detected in your code.</p>
+                    </div>
+                `;
+            } else {
+                result.issues.forEach(issue => {
+                    html += `
+                        <div class="issue-card">
+                            <div class="issue-header">
+                                <div class="issue-type">${issue.smell_type}</div>
+                                <div class="severity ${issue.severity.toLowerCase()}">${issue.severity}</div>
+                            </div>
+                            <div class="issue-location">📍 ${issue.location}</div>
+                            <div class="issue-message">${issue.message}</div>
+                            ${issue.suggestion ? `<div class="issue-suggestion">💡 ${issue.suggestion}</div>` : ''}
+                            ${issue.code_snippet ? `<div class="code-snippet"><pre>${escapeHtml(issue.code_snippet)}</pre></div>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            resultsContent.innerHTML = html;
+            resultsSection.classList.add('show');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        renderSmells();
+    </script>
+</body>
+</html>

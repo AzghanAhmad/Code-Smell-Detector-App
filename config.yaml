@@ -1,0 +1,38 @@
+# Code Smell Detector Configuration File
+# Configure which smells to detect and their thresholds
+
+smells:
+  # Long Method: Detects methods that are too long
+  LongMethod:
+    enabled: true
+    threshold: 40  # Maximum lines of code (excluding blanks/comments)
+  
+  # God Class (Blob): Detects classes with too many responsibilities
+  GodClass:
+    enabled: true
+    method_threshold: 5  # Maximum number of methods
+    loc_threshold: 100    # Maximum lines of code
+    field_threshold: 3   # Maximum number of fields
+    # A class is considered a God Class if it violates at least 2 of these thresholds
+  
+  # Large Parameter List: Detects functions with too many parameters
+  LargeParameterList:
+    enabled: true
+    threshold: 5  # Maximum number of parameters (excluding self/cls)
+  
+  # Magic Numbers: Detects unexplained numeric literals
+  MagicNumbers:
+    enabled: true
+    threshold: 3  # Number of times a number must appear to be flagged
+    ignore: [0, 1, -1, 2]  # Numbers to ignore (common values)
+  
+  # Duplicated Code: Detects similar code blocks
+  DuplicatedCode:
+    enabled: true
+    min_lines: 3        # Minimum lines for a code block to be considered
+    similarity: 0.6     # Similarity threshold (0.0 to 1.0, higher = more similar)
+  
+  # Feature Envy: Detects methods that access other objects too much
+  FeatureEnvy:
+    enabled: true
+    threshold: 3  # Number of accesses to another object's attributes
