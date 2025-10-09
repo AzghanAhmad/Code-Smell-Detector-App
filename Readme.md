@@ -233,18 +233,6 @@ Lines 12-140: Class 'LibraryManager' is a God Class: 5 methods, 4 fields, 128 LO
 ### Debug Mode
 For detailed error information, run the Flask server with debug mode enabled (modify `FlaskIntegrated.py`).
 
----
-
-## Project Structure
-```
-code-smell-detector/
-├── FlaskIntegrated.py          # Web server application
-├── CodeSmellDetector.py        # Core detection engine
-├── main.py                     # Command-line interface
-├── code_smell_detector_frontend.html  # Web interface
-├── config.yaml                 # Default configuration
-└── README.md                   # This file
-```
 
 ---
 
